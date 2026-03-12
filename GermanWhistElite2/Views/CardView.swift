@@ -10,6 +10,7 @@ struct CardView: View {
 
     @State private var flipDegree: Double = 0
     @State private var appeared   = false
+    @State private var prefs = UserPreferences.shared
 
     private var width:  CGFloat { isSmall ? 52 : Theme.cardWidth  }
     private var height: CGFloat { isSmall ? 74 : Theme.cardHeight }
@@ -20,7 +21,7 @@ struct CardView: View {
                 cardFront
                     .rotation3DEffect(.degrees(flipDegree), axis: (0, 1, 0))
             } else {
-                CardBackView(width: width, height: height)
+                CardBackView(width: width, height: height, style: prefs.cardBackStyle)
                     .rotation3DEffect(.degrees(flipDegree - 180), axis: (0, 1, 0))
             }
         }
@@ -124,8 +125,30 @@ struct CardView: View {
 struct CardBackView: View {
     var width:  CGFloat = Theme.cardWidth
     var height: CGFloat = Theme.cardHeight
+    var style:  CardBackStyle = .classic
 
     var body: some View {
+        Group {
+            switch style {
+            case .classic:
+                classicBack
+            case .royal:
+                royalBack
+            case .geometric:
+                geometricBack
+            case .elegant:
+                elegantBack
+            case .modern:
+                modernBack
+            case .vintage:
+                vintageBack
+            }
+        }
+        .frame(width: width, height: height)
+    }
+    
+    // MARK: - Classic (original design)
+    private var classicBack: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Theme.cardCorner)
                 .fill(
@@ -137,7 +160,6 @@ struct CardBackView: View {
                     )
                 )
 
-            // Inner decorative border
             RoundedRectangle(cornerRadius: Theme.cardCorner - 3)
                 .strokeBorder(
                     LinearGradient(
@@ -148,7 +170,6 @@ struct CardBackView: View {
                 )
                 .padding(4)
 
-            // Cross-hatch pattern
             Canvas { ctx, size in
                 let spacing: CGFloat = 8
                 ctx.opacity = 0.12
@@ -172,7 +193,6 @@ struct CardBackView: View {
             .clipShape(RoundedRectangle(cornerRadius: Theme.cardCorner - 2))
             .padding(5)
 
-            // Centre ornament
             Text("♠")
                 .font(.system(size: width * 0.32))
                 .foregroundStyle(
@@ -184,14 +204,320 @@ struct CardBackView: View {
             RoundedRectangle(cornerRadius: Theme.cardCorner)
                 .strokeBorder(Color.black.opacity(0.3), lineWidth: 0.5)
 
-            // Shine
             RoundedRectangle(cornerRadius: Theme.cardCorner)
                 .fill(LinearGradient(
                     colors: [.white.opacity(0.12), .clear],
                     startPoint: .topLeading, endPoint: .center
                 ))
         }
-        .frame(width: width, height: height)
+    }
+    
+    // MARK: - Royal (red and gold with crown)
+    private var royalBack: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red:0.5,green:0.0,blue:0.0),
+                                 Color(red:0.3,green:0.0,blue:0.0)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            
+            // Ornate border
+            RoundedRectangle(cornerRadius: Theme.cardCorner - 3)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.goldAccent, Color.goldDark],
+                        startPoint: .top, endPoint: .bottom
+                    ),
+                    lineWidth: 2
+                )
+                .padding(3)
+            
+            // Diamond pattern
+            Canvas { ctx, size in
+                let spacing: CGFloat = 12
+                ctx.opacity = 0.15
+                var y: CGFloat = -spacing
+                while y < size.height + spacing {
+                    var x: CGFloat = -spacing
+                    while x < size.width + spacing {
+                        var path = Path()
+                        path.move(to: CGPoint(x: x, y: y - 6))
+                        path.addLine(to: CGPoint(x: x + 6, y: y))
+                        path.addLine(to: CGPoint(x: x, y: y + 6))
+                        path.addLine(to: CGPoint(x: x - 6, y: y))
+                        path.closeSubpath()
+                        ctx.fill(path, with: .color(.goldAccent))
+                        x += spacing
+                    }
+                    y += spacing
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cardCorner - 2))
+            .padding(6)
+            
+            // Crown symbol
+            Text("♔")
+                .font(.system(size: width * 0.35))
+                .foregroundStyle(
+                    LinearGradient(colors: [.goldAccent, .goldDark],
+                                   startPoint: .top, endPoint: .bottom)
+                )
+                .opacity(0.8)
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(LinearGradient(
+                    colors: [.white.opacity(0.15), .clear],
+                    startPoint: .topLeading, endPoint: .center
+                ))
+        }
+    }
+    
+    // MARK: - Geometric (modern triangles)
+    private var geometricBack: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red:0.1,green:0.15,blue:0.2),
+                                 Color(red:0.05,green:0.08,blue:0.12)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            
+            // Triangular pattern
+            Canvas { ctx, size in
+                let spacing: CGFloat = 16
+                ctx.opacity = 0.2
+                var y: CGFloat = 0
+                var offset: CGFloat = 0
+                while y < size.height {
+                    var x: CGFloat = offset
+                    while x < size.width + spacing {
+                        var path = Path()
+                        path.move(to: CGPoint(x: x, y: y))
+                        path.addLine(to: CGPoint(x: x + spacing/2, y: y + spacing))
+                        path.addLine(to: CGPoint(x: x - spacing/2, y: y + spacing))
+                        path.closeSubpath()
+                        ctx.fill(path, with: .color(.cyan))
+                        x += spacing
+                    }
+                    y += spacing
+                    offset = offset == 0 ? spacing/2 : 0
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cardCorner - 2))
+            .padding(4)
+            
+            // Center diamond
+            ZStack {
+                ForEach(0..<3) { i in
+                    RoundedRectangle(cornerRadius: 4)
+                        .stroke(Color.cyan.opacity(0.4), lineWidth: 1.5)
+                        .frame(width: width * 0.25 + CGFloat(i) * 8,
+                               height: width * 0.25 + CGFloat(i) * 8)
+                        .rotationEffect(.degrees(45))
+                }
+            }
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(LinearGradient(
+                    colors: [.white.opacity(0.1), .clear],
+                    startPoint: .topLeading, endPoint: .center
+                ))
+        }
+    }
+    
+    // MARK: - Elegant (art deco style)
+    private var elegantBack: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red:0.15,green:0.08,blue:0.25),
+                                 Color(red:0.08,green:0.04,blue:0.15)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+            
+            // Art deco rays
+            Canvas { ctx, size in
+                ctx.opacity = 0.15
+                let center = CGPoint(x: size.width/2, y: size.height/2)
+                for i in 0..<24 {
+                    let angle = Double(i) * .pi / 12
+                    var path = Path()
+                    path.move(to: center)
+                    path.addLine(to: CGPoint(
+                        x: center.x + cos(angle) * size.width,
+                        y: center.y + sin(angle) * size.height
+                    ))
+                    ctx.stroke(path, with: .color(.purple), lineWidth: 1)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cardCorner - 2))
+            
+            // Concentric circles
+            ForEach(1..<5) { i in
+                Circle()
+                    .stroke(Color.purple.opacity(0.3), lineWidth: 1)
+                    .frame(width: CGFloat(i) * width * 0.15,
+                           height: CGFloat(i) * width * 0.15)
+            }
+            
+            // Center gem
+            Text("♦")
+                .font(.system(size: width * 0.28))
+                .foregroundStyle(
+                    LinearGradient(colors: [.purple, Color(red:0.4,green:0.0,blue:0.6)],
+                                   startPoint: .top, endPoint: .bottom)
+                )
+                .opacity(0.7)
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .strokeBorder(
+                    LinearGradient(colors: [.purple.opacity(0.5), .clear],
+                                   startPoint: .top, endPoint: .bottom),
+                    lineWidth: 2
+                )
+                .padding(3)
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(LinearGradient(
+                    colors: [.white.opacity(0.12), .clear],
+                    startPoint: .topLeading, endPoint: .center
+                ))
+        }
+    }
+    
+    // MARK: - Modern (minimalist gradient)
+    private var modernBack: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red:0.0,green:0.3,blue:0.5),
+                                 Color(red:0.0,green:0.15,blue:0.3),
+                                 Color(red:0.1,green:0.0,blue:0.2)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            
+            // Subtle dot pattern
+            Canvas { ctx, size in
+                let spacing: CGFloat = 8
+                ctx.opacity = 0.08
+                var y: CGFloat = spacing/2
+                while y < size.height {
+                    var x: CGFloat = spacing/2
+                    while x < size.width {
+                        ctx.fill(
+                            Circle().path(in: CGRect(x: x-1, y: y-1, width: 2, height: 2)),
+                            with: .color(.white)
+                        )
+                        x += spacing
+                    }
+                    y += spacing
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cardCorner - 2))
+            
+            // Simple center emblem
+            Circle()
+                .stroke(Color.white.opacity(0.25), lineWidth: 2)
+                .frame(width: width * 0.35, height: width * 0.35)
+            
+            Circle()
+                .fill(Color.white.opacity(0.15))
+                .frame(width: width * 0.12, height: width * 0.12)
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .strokeBorder(Color.white.opacity(0.15), lineWidth: 1)
+                .padding(4)
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(LinearGradient(
+                    colors: [.white.opacity(0.15), .clear],
+                    startPoint: .topLeading, endPoint: .center
+                ))
+        }
+    }
+    
+    // MARK: - Vintage (old-fashioned ornate)
+    private var vintageBack: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(
+                    LinearGradient(
+                        colors: [Color(red:0.35,green:0.25,blue:0.15),
+                                 Color(red:0.25,green:0.18,blue:0.10)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            
+            // Vintage border pattern
+            RoundedRectangle(cornerRadius: Theme.cardCorner - 2)
+                .strokeBorder(Color(red:0.6,green:0.5,blue:0.3), lineWidth: 3)
+                .padding(2)
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner - 4)
+                .strokeBorder(Color(red:0.5,green:0.4,blue:0.2), lineWidth: 1)
+                .padding(6)
+            
+            // Ornate corner flourishes
+            Canvas { ctx, size in
+                ctx.opacity = 0.4
+                let cornerSize: CGFloat = size.width * 0.15
+                
+                // Draw decorative corners
+                for (x, y) in [(0.0, 0.0), (size.width, 0.0), (0.0, size.height), (size.width, size.height)] {
+                    var path = Path()
+                    if x == 0 && y == 0 {
+                        path.move(to: CGPoint(x: 10, y: 10))
+                        path.addCurve(
+                            to: CGPoint(x: 10 + cornerSize, y: 10),
+                            control1: CGPoint(x: 10 + cornerSize/3, y: 10 - 5),
+                            control2: CGPoint(x: 10 + cornerSize*2/3, y: 10 + 5)
+                        )
+                        path.move(to: CGPoint(x: 10, y: 10))
+                        path.addCurve(
+                            to: CGPoint(x: 10, y: 10 + cornerSize),
+                            control1: CGPoint(x: 10 - 5, y: 10 + cornerSize/3),
+                            control2: CGPoint(x: 10 + 5, y: 10 + cornerSize*2/3)
+                        )
+                    }
+                    ctx.stroke(path, with: .color(Color(red:0.7,green:0.6,blue:0.4)), lineWidth: 2)
+                }
+            }
+            
+            // Center ornament
+            VStack(spacing: 4) {
+                Text("♣")
+                    .font(.system(size: width * 0.18))
+                Text("♥")
+                    .font(.system(size: width * 0.18))
+                Text("♠")
+                    .font(.system(size: width * 0.18))
+            }
+            .foregroundStyle(
+                LinearGradient(colors: [Color(red:0.7,green:0.6,blue:0.4), Color(red:0.5,green:0.4,blue:0.2)],
+                               startPoint: .top, endPoint: .bottom)
+            )
+            .opacity(0.6)
+            
+            RoundedRectangle(cornerRadius: Theme.cardCorner)
+                .fill(LinearGradient(
+                    colors: [.white.opacity(0.08), .clear],
+                    startPoint: .topLeading, endPoint: .center
+                ))
+        }
     }
 }
 

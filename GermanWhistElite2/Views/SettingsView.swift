@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var prefs = UserPreferences.shared
+    @Bindable var prefs = UserPreferences.shared
     
     var body: some View {
         NavigationStack {

@@ -29,13 +29,9 @@ struct TrickAreaView: View {
             }
 
             HStack(spacing: 30) {
-                // AI's card (top of trick area)
+                // AI's card
                 if let aiCard = trickCards.first(where: { $0.player == .ai }) {
                     CardView(card: aiCard.card)
-                        .transition(.asymmetric(
-                            insertion: .offset(y: -60).combined(with: .opacity),
-                            removal: .scale(scale: 1.5).combined(with: .opacity)
-                        ))
                 }
 
                 Spacer().frame(width: 4)
@@ -43,13 +39,8 @@ struct TrickAreaView: View {
                 // Player's card
                 if let playerCard = trickCards.first(where: { $0.player == .human }) {
                     CardView(card: playerCard.card)
-                        .transition(.asymmetric(
-                            insertion: .offset(y: 60).combined(with: .opacity),
-                            removal: .scale(scale: 1.5).combined(with: .opacity)
-                        ))
                 }
             }
-            .animation(AC.playSpring, value: trickCards.count)
 
             // Trump indicator badge
             VStack {

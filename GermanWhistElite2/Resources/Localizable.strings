@@ -1,0 +1,30 @@
+/* GermanWhistElite - English (Base) */
+
+/* Menu */
+"menu.title"       = "German Whist";
+"menu.subtitle"    = "Elite";
+"menu.deal"        = "Deal Cards";
+"menu.difficulty"  = "Difficulty";
+"menu.stats"       = "Stats";
+"menu.rules"       = "Rules";
+
+/* Game */
+"game.phase1"      = "Phase 1 — Stock";
+"game.phase2"      = "Phase 2 — Scoring";
+"game.trump"       = "Trump";
+"game.your_turn"   = "Your turn";
+"game.ai_thinking" = "AI thinking…";
+"game.trick"       = "Trick %d/13";
+
+/* Results */
+"result.you_win"   = "You Win!";
+"result.ai_wins"   = "AI Wins";
+"result.tie"       = "Tie — no points";
+"result.match_won" = "Match Won!";
+"result.match_lost"= "Match Lost";
+
+/* Stats */
+"stats.played"     = "Played";
+"stats.won"        = "Won";
+"stats.win_pct"    = "Win %%";
+"stats.streak"     = "Best Streak";

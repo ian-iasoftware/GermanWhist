@@ -44,7 +44,7 @@ struct GameView: View {
                     Spacer(minLength: 6)
 
                     // Trick area + stock
-                    HStack(spacing: 16) {
+                    HStack(spacing: 8) {
                         if vm.gameState.isPhase1 {
                             StockPileView(
                                 stock: vm.gameState.stock,
@@ -62,7 +62,7 @@ struct GameView: View {
                             trump:      vm.gameState.trumpSuit
                         )
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 12)
 
                     Spacer(minLength: 6)
 
@@ -91,9 +91,17 @@ struct GameView: View {
                 }
             }
             .overlay(alignment: .top) {
-                // Confetti
-                if vm.showWinScreen {
-                    ConfettiView(trigger: vm.gameState.playerPhase2Tricks > vm.gameState.aiPhase2Tricks)
+                // Confetti for winning
+                if vm.showWinScreen && vm.gameState.playerPhase2Tricks > vm.gameState.aiPhase2Tricks {
+                    ConfettiView(trigger: vm.showWinScreen)
+                        .id(vm.animationTriggerId)
+                        .allowsHitTesting(false)
+                }
+                
+                // Falling cards for losing
+                if vm.showWinScreen && vm.gameState.playerPhase2Tricks < vm.gameState.aiPhase2Tricks {
+                    LosingAnimationView(trigger: vm.showWinScreen)
+                        .id(vm.animationTriggerId)
                         .allowsHitTesting(false)
                 }
             }
@@ -188,6 +196,18 @@ struct GameView: View {
                     .font(.system(size: 10))
                     .foregroundStyle(.white.opacity(0.6))
             }
+            
+            // Trump indicator
+            HStack(spacing: 4) {
+                Text("TRUMP:")
+                    .font(.system(size: 8, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .tracking(1)
+                Text(vm.gameState.trumpSuit.symbol)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(vm.gameState.trumpSuit.isRed ? .red : .white)
+            }
+            .padding(.top, 2)
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))

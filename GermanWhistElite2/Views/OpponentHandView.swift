@@ -4,11 +4,12 @@ import SwiftUI
 struct OpponentHandView: View {
     let cardCount: Int
     @State private var floatOffset: CGFloat = 0
+    @State private var prefs = UserPreferences.shared
 
     var body: some View {
         ZStack {
             ForEach(0..<cardCount, id: \.self) { idx in
-                CardBackView()
+                CardBackView(style: prefs.cardBackStyle)
                     .rotationEffect(.degrees(fanAngle(idx: idx)))
                     .offset(x: fanOffset(idx: idx), y: floatOffset)
                     .zIndex(Double(idx))

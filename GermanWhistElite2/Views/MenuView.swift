@@ -4,8 +4,10 @@ struct MenuView: View {
     @Binding var route: AppRoute
     @State private var selectedDifficulty: Difficulty = .medium
     @State private var showingRules = false
+    @State private var showingSettings = false
     @State private var logoScale: CGFloat = 0.7
     @State private var cardsDealt = false
+    @State private var prefs = UserPreferences.shared
 
     var body: some View {
         GeometryReader { geo in
@@ -106,12 +108,15 @@ struct MenuView: View {
                     Spacer(minLength: 20)
 
                     // Secondary buttons
-                    HStack(spacing: 16) {
+                    HStack(spacing: 12) {
                         secondaryButton(icon: "chart.bar.fill", label: "Stats") {
                             route = .stats
                         }
                         secondaryButton(icon: "book.fill", label: "Rules") {
                             showingRules = true
+                        }
+                        secondaryButton(icon: "gearshape.fill", label: "Settings") {
+                            showingSettings = true
                         }
                     }
                     .padding(.horizontal, 40)
@@ -121,6 +126,9 @@ struct MenuView: View {
             }
             .sheet(isPresented: $showingRules) {
                 RulesView()
+            }
+            .sheet(isPresented: $showingSettings) {
+                SettingsView()
             }
             .onAppear {
                 withAnimation(AC.dealSpring.delay(0.2)) { logoScale = 1 }

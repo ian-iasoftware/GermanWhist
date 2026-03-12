@@ -60,10 +60,16 @@ struct LosingAnimationView: View {
     }
     
     private func spawnParticles(in size: CGSize) {
+        guard size.width > 0 && size.height > 0 else { return }
+        
+        let maxWidth = max(size.width, 1)
+        let minY = min(-20, -size.height * 0.2)
+        let maxY = max(-20, -size.height * 0.2)
+        
         particles = (0..<60).map { _ in
             FallingParticle(
-                x: Double.random(in: 0...size.width),
-                y: Double.random(in: -20...(-size.height * 0.2)),
+                x: Double.random(in: 0...maxWidth),
+                y: Double.random(in: minY...maxY),
                 vy: Double.random(in: 150...300),
                 rotation: Double.random(in: -30...30),
                 rotationSpeed: Double.random(in: -60...60),
